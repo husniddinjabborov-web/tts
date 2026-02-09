@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matn dan Ovozga</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            background: white;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .control-item {
+            flex: 1;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .value-display {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-play:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-stop {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-stop:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        .btn-download {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-download:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎙️ Matn dan Ovozga</h1>
+        
+        <div class="input-group">
+            <label for="textInput">Matnni kiriting:</label>
+            <textarea id="textInput" placeholder="Bu yerga aytmoqchi bo'lgan matnni yozing...">Hello! This is a text to speech application. You can type any text here and listen to it in different voices and languages.</textarea>
+        </div>
+
+        <div class="input-group">
+            <label for="voiceSelect">Ovoz tanlang:</label>
+            <select id="voiceSelect"></select>
+        </div>
+
+        <div class="controls">
+            <div class="control-item">
+                <label for="rate">Tezlik:</label>
+                <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+                <div class="value-display" id="rateValue">1.0x</div>
+            </div>
+
+            <div class="control-item">
+                <label for="pitch">Balandlik:</label>
+                <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1">
+                <div class="value-display" id="pitchValue">1.0x</div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-play" id="playBtn">▶️ Eshitish</button>
+            <button class="btn-stop" id="stopBtn">⏹️ To'xtatish</button>
+            <button class="btn-download" id="downloadBtn" disabled>💾 Yuklab olish</button>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        let voices = [];
+        let currentUtterance = null;
+        let audioBlob = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+
+        const textInput = document.getElementById('textInput');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const rateSlider = document.getElementById('rate');
+        const pitchSlider = document.getElementById('pitch');
+        const rateValue = document.getElementById('rateValue');
+        const pitchValue = document.getElementById('pitchValue');
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const status = document.getElementById('status');
+
+        // Ovozlarni yuklash
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            voiceSelect.innerHTML = '';
+            
+            // Ovozlarni tillar bo'yicha guruhlash
+            const languageGroups = {
+                'en': [],
+                'ru': [],
+                'uz': [],
+                'tr': [],
+                'ar': [],
+                'de': [],
+                'fr': [],
+                'es': [],
+                'it': [],
+                'pt': [],
+                'ja': [],
+                'ko': [],
+                'zh': [],
+                'hi': [],
+                'other': []
+            };
+
+            voices.forEach((voice, index) => {
+                const langCode = voice.lang.substring(0, 2).toLowerCase();
+                const voiceData = { voice, index };
+                
+                if (languageGroups[langCode]) {
+                    languageGroups[langCode].push(voiceData);
+                } else {
+                    languageGroups['other'].push(voiceData);
+                }
+            });
+
+            // Til nomlari
+            const languageNames = {
+                'en': '🇬🇧 Ingliz tili',
+                'ru': '🇷🇺 Rus tili',
+                'uz': '🇺🇿 O\'zbek tili',
+                'tr': '🇹🇷 Turk tili',
+                'ar': '🇸🇦 Arab tili',
+                'de': '🇩🇪 Nemis tili',
+                'fr': '🇫🇷 Fransuz tili',
+                'es': '🇪🇸 Ispan tili',
+                'it': '🇮🇹 Italyan tili',
+                'pt': '🇵🇹 Portugal tili',
+                'ja': '🇯🇵 Yapon tili',
+                'ko': '🇰🇷 Koreys tili',
+                'zh': '🇨🇳 Xitoy tili',
+                'hi': '🇮🇳 Hind tili',
+                'other': '🌍 Boshqa tillar'
+            };
+
+            let defaultEnglishIndex = null;
+
+            // Har bir til guruhini qo'shish
+            Object.keys(languageNames).forEach(langCode => {
+                if (languageGroups[langCode].length > 0) {
+                    // Guruh sarlavhasi
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = languageNames[langCode];
+                    
+                    languageGroups[langCode].forEach(({ voice, index }) => {
+                        const option = document.createElement('option');
+                        option.value = index;
+                        
+                        // Ovoz nomini formatlash
+                        let displayName = voice.name;
+                        if (voice.name.includes('Google')) {
+                            displayName = voice.name.replace('Google ', '');
+                        } else if (voice.name.includes('Microsoft')) {
+                            displayName = voice.name.replace('Microsoft ', '');
+                        }
+                        
+                        option.textContent = `${displayName} ${voice.localService ? '📱' : '☁️'}`;
+                        
+                        // Ingliz tilini default qilish (US yoki GB)
+                        if (langCode === 'en' && defaultEnglishIndex === null) {
+                            if (voice.lang === 'en-US' || voice.lang === 'en-GB') {
+                                defaultEnglishIndex = index;
+                            }
+                        }
+                        
+                        optgroup.appendChild(option);
+                    });
+                    
+                    voiceSelect.appendChild(optgroup);
+                }
+            });
+
+            // Default ingliz tilini tanlash
+            if (defaultEnglishIndex !== null) {
+                voiceSelect.value = defaultEnglishIndex;
+            }
+        }
+
+        // Ovozlar yuklanganida
+        speechSynthesis.onvoiceschanged = loadVoices;
+        loadVoices();
+
+        // Slider qiymatlari
+        rateSlider.addEventListener('input', (e) => {
+            rateValue.textContent = parseFloat(e.target.value).toFixed(1) + 'x';
+        });
+
+        pitchSlider.addEventListener('input', (e) => {
+            pitchValue.textContent = parseFloat(e.target.value).toFixed(1) + 'x';
+        });
+
+        // Status ko'rsatish
+        function showStatus(message, type) {
+            status.className = `status ${type}`;
+            status.textContent = message;
+            
+            if (type !== 'error') {
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Audio yozish (Web Audio API orqali)
+        async function recordAudio() {
+            try {
+                // AudioContext yaratish
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const destination = audioContext.createMediaStreamDestination();
+                
+                // MediaRecorder yaratish
+                mediaRecorder = new MediaRecorder(destination.stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    downloadBtn.disabled = false;
+                    showStatus('Audio fayl tayyor! Yuklab olishingiz mumkin.', 'success');
+                };
+
+                mediaRecorder.start();
+                return destination;
+            } catch (error) {
+                console.error('Yozish xatosi:', error);
+                showStatus('Audio yozishda xatolik yuz berdi.', 'error');
+                return null;
+            }
+        }
+
+        // Matnni o'qish
+        async function speakText() {
+            const text = textInput.value.trim();
+            
+            if (!text) {
+                showStatus('Iltimos, matn kiriting!', 'error');
+                return;
+            }
+
+            // Oldingi nutqni to'xtatish
+            speechSynthesis.cancel();
+
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            currentUtterance.voice = voices[voiceSelect.value];
+            currentUtterance.rate = parseFloat(rateSlider.value);
+            currentUtterance.pitch = parseFloat(pitchSlider.value);
+
+            currentUtterance.onstart = () => {
+                showStatus('O\'qilmoqda...', 'info');
+            };
+
+            currentUtterance.onend = () => {
+                showStatus('Tugadi!', 'success');
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    setTimeout(() => {
+                        mediaRecorder.stop();
+                    }, 500);
+                }
+            };
+
+            currentUtterance.onerror = (event) => {
+                showStatus('Xatolik yuz berdi: ' + event.error, 'error');
+            };
+
+            // Audio yozishni boshlash
+            const destination = await recordAudio();
+            
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        // To'xtatish
+        function stopSpeech() {
+            speechSynthesis.cancel();
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+            showStatus('To\'xtatildi.', 'info');
+        }
+
+        // Yuklab olish
+        function downloadAudio() {
+            if (!audioBlob) {
+                showStatus('Avval matnni eshiting!', 'error');
+                return;
+            }
+
+            const url = URL.createObjectURL(audioBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ovozli_xabar_${Date.now()}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showStatus('Fayl yuklandi!', 'success');
+        }
+
+        // Event listeners
+        playBtn.addEventListener('click', speakText);
+        stopBtn.addEventListener('click', stopSpeech);
+        downloadBtn.addEventListener('click', downloadAudio);
+    </script>
+</body>
+</html>
